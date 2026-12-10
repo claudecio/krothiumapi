@@ -1,3 +1,5 @@
 # Para não subir a pasta .git
-.git/
 .env
+composer.lock
+.git/
+vendor/

@@ -10,7 +10,7 @@
     },
     "require": {
         "php": ">=8.2",
-        "predis/predis": "v3.4.0",
+        "predis/predis": "^3.8",
         "vlucas/phpdotenv": "v5.6.2"
     },
     "authors": [
