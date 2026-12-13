@@ -5,8 +5,10 @@ use PDO;
 use PDOException;
 use RuntimeException;
 
-class SQLiteDriver extends PDOAbstract {
-    protected function connect(string $envName): void {
+class SQLiteDriver extends PDOAbstract
+{
+    protected function connect(string $envName): void
+    {
         $database = $this->envValue(key: 'DB_DATABASE', envName: $envName) 
             ?? $this->envValue(key: 'DB_NAME', default: ':memory:', envName: $envName);
 
@@ -57,7 +59,8 @@ class SQLiteDriver extends PDOAbstract {
         }
     }
 
-    public function tableExists(string $tableName, ?string $schema = null): bool {
+    public function tableExists(string $tableName, ?string $schema = null): bool
+    {
         $sql = "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = :table LIMIT 1";
         $result = $this->fetchOne($sql, ['table' => $tableName]);
         return $result !== null;

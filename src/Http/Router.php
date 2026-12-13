@@ -7,7 +7,8 @@ use Throwable;
 use KrothiumAPI\Helpers\ConstHelper;
 use KrothiumAPI\Utils\HttpUtil;
 
-class Router {
+class Router
+{
     private static array $routes = [];
     private static array $params = [];
     private static array $namedParams = [];
@@ -34,7 +35,8 @@ class Router {
     /**
      * Inicializa o roteador e define as configurações essenciais.
      */
-    public static function init(): void {
+    public static function init(): void
+    {
         self::checkRequiredConstants();
 
         $configuredBasePath = ConstHelper::get(constant_name: 'ROUTER_BASE_PATH');
@@ -57,7 +59,8 @@ class Router {
     /**
      * Limpa as rotas e configurações registradas (útil para testes unitários).
      */
-    public static function clearRoutes(): void {
+    public static function clearRoutes(): void
+    {
         self::$routes = [];
         self::$params = [];
         self::$namedParams = [];
@@ -70,28 +73,32 @@ class Router {
     /**
      * Retorna a lista de todas as rotas registradas.
      */
-    public static function getRoutes(): array {
+    public static function getRoutes(): array
+    {
         return self::$routes;
     }
 
     /**
      * Define um handler customizado para rotas não encontradas (404).
      */
-    public static function setNotFoundHandler(callable $handler): void {
+    public static function setNotFoundHandler(callable $handler): void
+    {
         self::$notFoundHandler = $handler;
     }
 
     /**
      * Define um handler customizado para métodos HTTP não permitidos (405).
      */
-    public static function setMethodNotAllowedHandler(callable $handler): void {
+    public static function setMethodNotAllowedHandler(callable $handler): void
+    {
         self::$methodNotAllowedHandler = $handler;
     }
 
     /**
      * Envia uma resposta JSON padronizada de erro e encerra a execução do script.
      */
-    private static function error(int $code, string $msg): void {
+    private static function error(int $code, string $msg): void
+    {
         if (!headers_sent()) {
             http_response_code(response_code: $code);
             header(header: 'Content-Type: application/json; charset=utf-8');
@@ -109,7 +116,8 @@ class Router {
     /**
      * Valida as constantes obrigatórias do sistema.
      */
-    private static function checkRequiredConstants(): void {
+    private static function checkRequiredConstants(): void
+    {
         foreach (self::$requiredConstants as $constant) {
             if (!defined(constant_name: $constant)) {
                 self::error(code: 500, msg: "Constant '{$constant}' not defined.");
@@ -120,33 +128,40 @@ class Router {
     // =====================================
     // Métodos HTTP para definição de rotas
     // =====================================
-    public static function get(string $uri, callable|array|string $handler, array $middlewares = []): void {
+    public static function get(string $uri, callable|array|string $handler, array $middlewares = []): void
+    {
         self::addRoute(method: 'GET', uri: $uri, handler: $handler, middlewares: $middlewares);
     }
 
-    public static function post(string $uri, callable|array|string $handler, array $middlewares = []): void {
+    public static function post(string $uri, callable|array|string $handler, array $middlewares = []): void
+    {
         self::addRoute(method: 'POST', uri: $uri, handler: $handler, middlewares: $middlewares);
     }
 
-    public static function put(string $uri, callable|array|string $handler, array $middlewares = []): void {
+    public static function put(string $uri, callable|array|string $handler, array $middlewares = []): void
+    {
         self::addRoute(method: 'PUT', uri: $uri, handler: $handler, middlewares: $middlewares);
     }
 
-    public static function patch(string $uri, callable|array|string $handler, array $middlewares = []): void {
+    public static function patch(string $uri, callable|array|string $handler, array $middlewares = []): void
+    {
         self::addRoute(method: 'PATCH', uri: $uri, handler: $handler, middlewares: $middlewares);
     }
 
-    public static function delete(string $uri, callable|array|string $handler, array $middlewares = []): void {
+    public static function delete(string $uri, callable|array|string $handler, array $middlewares = []): void
+    {
         self::addRoute(method: 'DELETE', uri: $uri, handler: $handler, middlewares: $middlewares);
     }
 
-    public static function any(string $uri, callable|array|string $handler, array $middlewares = []): void {
+    public static function any(string $uri, callable|array|string $handler, array $middlewares = []): void
+    {
         foreach (['GET', 'POST', 'PUT', 'PATCH', 'DELETE'] as $method) {
             self::addRoute(method: $method, uri: $uri, handler: $handler, middlewares: $middlewares);
         }
     }
 
-    public static function resource(string $uri, string $controller, array $middlewares = []): void {
+    public static function resource(string $uri, string $controller, array $middlewares = []): void
+    {
         $baseUri = '/' . trim(string: $uri, characters: '/');
 
         self::get($baseUri, [$controller, 'index'], $middlewares);
@@ -157,20 +172,23 @@ class Router {
         self::delete($baseUri . '/{uuid}', [$controller, 'delete'], $middlewares);
     }
 
-    public static function defineMiddleware(string $name, array|string $middleware): void {
+    public static function defineMiddleware(string $name, array|string $middleware): void
+    {
         self::$middlewareRegistry[strtolower(string: $name)] = is_array($middleware) && isset($middleware[0]) && is_array($middleware[0])
             ? $middleware
             : [$middleware];
     }
 
-    public static function defineMiddlewareStack(string $name, array $middlewares): void {
+    public static function defineMiddlewareStack(string $name, array $middlewares): void
+    {
         self::$middlewareRegistry[strtolower(string: $name)] = $middlewares;
     }
 
     /**
      * Adiciona uma rota ao catálogo do roteador.
      */
-    private static function addRoute(string $method, string $uri, callable|array|string $handler, array $middlewares = []): void {
+    private static function addRoute(string $method, string $uri, callable|array|string $handler, array $middlewares = []): void
+    {
         $path = '/' . trim(string: self::$currentGroupPrefix . '/' . trim(string: $uri, characters: '/'), characters: '/');
         $normalizedHandler = self::normalizeHandler(handler: $handler);
         $resolvedMiddlewares = self::resolveMiddlewares(middlewares: array_merge(self::$currentGroupMiddlewares, $middlewares));
@@ -186,7 +204,8 @@ class Router {
     /**
      * Agrupa rotas sob um prefixo e middlewares compartilhados.
      */
-    public static function group(string $prefix, callable $callback, array $middlewares = []): void {
+    public static function group(string $prefix, callable $callback, array $middlewares = []): void
+    {
         $previousPrefix = self::$currentGroupPrefix ?? '';
         $previousMiddlewares = self::$currentGroupMiddlewares ?? [];
 
@@ -204,7 +223,8 @@ class Router {
     /**
      * Normaliza a definição do handler (Closure, Controller@method, [Class, method]).
      */
-    private static function normalizeHandler(callable|array|string $handler): mixed {
+    private static function normalizeHandler(callable|array|string $handler)
+    {
         if ($handler instanceof Closure || (is_object($handler) && is_callable($handler))) {
             return $handler;
         }
@@ -233,7 +253,8 @@ class Router {
         self::error(code: 500, msg: "Invalid handler format provided.");
     }
 
-    private static function resolveMiddlewares(array $middlewares, array $stack = []): array {
+    private static function resolveMiddlewares(array $middlewares, array $stack = []): array
+    {
         $resolved = [];
 
         foreach ($middlewares as $middleware) {
@@ -270,7 +291,8 @@ class Router {
     /**
      * Compara o padrão de rota com a URI da requisição e extrai parâmetros.
      */
-    private static function matchPath(string $routePath, string $requestPath): bool {
+    private static function matchPath(string $routePath, string $requestPath): bool
+    {
         self::$params = [];
         self::$namedParams = [];
 
@@ -305,25 +327,29 @@ class Router {
     /**
      * Retorna os parâmetros dinâmicos de rota.
      */
-    public static function getParams(): array {
+    public static function getParams(): array
+    {
         return self::$params;
     }
 
     /**
      * Retorna os parâmetros nomeados de rota.
      */
-    public static function getNamedParams(): array {
+    public static function getNamedParams(): array
+    {
         return self::$namedParams;
     }
 
-    private static function matchRoute(string $method, string $uri, array $route): bool {
+    private static function matchRoute(string $method, string $uri, array $route): bool
+    {
         return $route['method'] === $method && self::matchPath(routePath: $route['path'], requestPath: $uri);
     }
 
     /**
      * Configura cabeçalhos de CORS.
      */
-    private static function corsSetup(string $method): void {
+    private static function corsSetup(string $method): void
+    {
         $origin = $_SERVER['HTTP_ORIGIN'] ?? '*';
         $allowAll = in_array(needle: '*', haystack: self::$ROUTER_ALLOWED_ORIGINS, strict: true);
         $isAllowed = in_array(needle: $origin, haystack: self::$ROUTER_ALLOWED_ORIGINS, strict: true);
@@ -353,7 +379,8 @@ class Router {
     /**
      * Executa a pilha de middlewares da rota.
      */
-    public static function runMiddlewares(array $middlewares): bool {
+    public static function runMiddlewares(array $middlewares): bool
+    {
         foreach ($middlewares as $middleware) {
             try {
                 if (!is_array(value: $middleware) || count(value: $middleware) < 2) {
@@ -422,7 +449,8 @@ class Router {
     /**
      * Executa o handler da rota e trata automaticamente o retorno (JSON ou String).
      */
-    private static function executeHandler(mixed $handler, array $params): void {
+    private static function executeHandler(mixed $handler, array $params): void
+    {
         $result = null;
 
         if ($handler instanceof Closure || (is_object($handler) && is_callable($handler))) {
@@ -456,7 +484,8 @@ class Router {
     /**
      * Orquestra o ciclo de vida da requisição HTTP.
      */
-    public static function dispatch(): void {
+    public static function dispatch(): void
+    {
         self::checkRequiredConstants();
 
         $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';

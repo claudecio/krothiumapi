@@ -1,7 +1,8 @@
 <?php
 namespace KrothiumAPI\Helpers;
 
-class ConstHelper {
+class ConstHelper
+{
     /**
      * Recupera o valor de uma constante global de forma segura, permitindo um valor padrão de fallback.
      * * Este método atua como um wrapper de proteção para a função nativa `constant()` do PHP. Ele previne 
@@ -23,7 +24,8 @@ class ConstHelper {
      * @param mixed $default O valor a ser retornado caso a constante não esteja definida. O padrão é `null`.
      * @return mixed Retorna o valor da constante se definida; caso contrário, retorna o valor de `$default`.
      */
-    public static function get(string $constant_name, $default = null): mixed {
+    public static function get(string $constant_name, $default = null): mixed
+    {
         if (defined(constant_name: $constant_name)) {
             return constant(name: $constant_name);
         }

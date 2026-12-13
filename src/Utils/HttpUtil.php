@@ -1,14 +1,16 @@
 <?php
 namespace KrothiumAPI\Utils;
 
-class HttpUtil {
+class HttpUtil
+{
     private static ?string $rawBodyCache = null;
     private static ?array $parsedJsonCache = null;
 
     /**
      * Limpa o cache estático do corpo da requisição (útil em testes unitários).
      */
-    public static function clearInputCache(): void {
+    public static function clearInputCache(): void
+    {
         self::$rawBodyCache = null;
         self::$parsedJsonCache = null;
     }
@@ -21,7 +23,8 @@ class HttpUtil {
      * @param string $return_type 'array' ou 'string' (para corpo bruto).
      * @return mixed Retorna os dados de entrada filtrados.
      */
-    public static function getRequestBody(string $form_type = 'GET', ?array $filters = null, string $return_type = 'array'): mixed {
+    public static function request(string $form_type = 'GET', ?array $filters = null, string $return_type = 'array'): mixed
+    {
         $method = strtoupper(string: trim(string: $form_type));
         $contentType = $_SERVER['CONTENT_TYPE'] ?? $_SERVER['HTTP_CONTENT_TYPE'] ?? '';
         $isJson = self::isJsonContentType(contentType: $contentType);
@@ -75,7 +78,8 @@ class HttpUtil {
      * Retorna o payload JSON da requisição decodificado como array associativo.
      * Suporta busca por chave com notação de ponto (ex: `HttpUtil::json('user.email')`).
      */
-    public static function json(?string $key = null, mixed $default = null): mixed {
+    public static function json(?string $key = null, mixed $default = null): mixed
+    {
         $data = self::getParsedJson();
         if ($key === null) {
             return $data;
@@ -97,7 +101,8 @@ class HttpUtil {
     /**
      * Retorna dados dos parâmetros de query (GET).
      */
-    public static function query(?string $key = null, mixed $default = null): mixed {
+    public static function query(?string $key = null, mixed $default = null): mixed
+    {
         if ($key === null) {
             return $_GET ?? [];
         }
@@ -107,7 +112,8 @@ class HttpUtil {
     /**
      * Retorna dados dos parâmetros POST.
      */
-    public static function post(?string $key = null, mixed $default = null): mixed {
+    public static function post(?string $key = null, mixed $default = null): mixed
+    {
         if ($key === null) {
             return $_POST ?? [];
         }
@@ -117,7 +123,8 @@ class HttpUtil {
     /**
      * Recupera um parâmetro de entrada de forma unificada (JSON body -> POST -> GET).
      */
-    public static function input(?string $key = null, mixed $default = null): mixed {
+    public static function input(?string $key = null, mixed $default = null): mixed
+    {
         $contentType = $_SERVER['CONTENT_TYPE'] ?? $_SERVER['HTTP_CONTENT_TYPE'] ?? '';
         $isJson = self::isJsonContentType(contentType: $contentType);
 
@@ -149,7 +156,8 @@ class HttpUtil {
     /**
      * Lê um cabeçalho HTTP de forma case-insensitive.
      */
-    public static function header(string $name, ?string $default = null): ?string {
+    public static function header(string $name, ?string $default = null): ?string
+    {
         $nameUpper = strtoupper(str_replace('-', '_', $name));
 
         if (isset($_SERVER["HTTP_{$nameUpper}"])) {
@@ -177,7 +185,8 @@ class HttpUtil {
     /**
      * Obtém o IP real do cliente, considerando Cloudflare e proxies reversos.
      */
-    public static function ip(): string {
+    public static function ip(): string
+    {
         $headers = [
             'HTTP_CF_CONNECTING_IP',     // Cloudflare
             'HTTP_TRUE_CLIENT_IP',       // Cloudflare Enterprise / Akamai
@@ -203,7 +212,8 @@ class HttpUtil {
     /**
      * Retorna o corpo bruto da requisição em cache.
      */
-    public static function getRawBody(): string {
+    public static function getRawBody(): string
+    {
         if (self::$rawBodyCache === null) {
             self::$rawBodyCache = file_get_contents(filename: 'php://input') ?: '';
         }
@@ -213,7 +223,8 @@ class HttpUtil {
     /**
      * Retorna o corpo JSON decodificado em cache.
      */
-    public static function getParsedJson(): array {
+    public static function getParsedJson(): array
+    {
         if (self::$parsedJsonCache === null) {
             $raw = self::getRawBody();
             if ($raw === '') {
@@ -232,7 +243,8 @@ class HttpUtil {
     /**
      * Despacha uma resposta JSON customizada e encerra a execução.
      */
-    public static function jsonResponse(int $response_code, ?string $message = null, ?array $output = null): void {
+    public static function jsonResponse(int $response_code, ?string $message = null, ?array $output = null): void
+    {
         $response = [];
         if ($message !== null) {
             $response['message'] = $message;
@@ -255,7 +267,8 @@ class HttpUtil {
     /**
      * Despacha uma resposta padronizada de sucesso em JSON.
      */
-    public static function success(mixed $data = null, string $message = 'Success', int $statusCode = 200): void {
+    public static function success(mixed $data = null, string $message = 'Success', int $statusCode = 200): void
+    {
         $payload = [
             'status'  => 'success',
             'message' => $message,
@@ -270,7 +283,8 @@ class HttpUtil {
     /**
      * Despacha uma resposta padronizada de erro em JSON.
      */
-    public static function error(string $message, int $statusCode = 400, ?array $extra = null): void {
+    public static function error(string $message, int $statusCode = 400, ?array $extra = null): void
+    {
         $payload = [
             'status'  => 'error',
             'message' => $message,
@@ -285,7 +299,8 @@ class HttpUtil {
     /**
      * Realiza redirecionamento HTTP seguro e encerra a execução.
      */
-    public static function redirect(string $url): void {
+    public static function redirect(string $url): void
+    {
         $subpath = rtrim(string: self::getSubpath(), characters: '/');
         $url = str_starts_with(haystack: $url, needle: '/') ? $url : "/{$url}";
 
@@ -298,21 +313,25 @@ class HttpUtil {
         exit;
     }
 
-    public static function getQueryString(): ?string {
+    public static function getQueryString(): ?string
+    {
         $parts = explode(separator: '?', string: $_SERVER['REQUEST_URI'] ?? '', limit: 2);
         $request = $parts[1] ?? null;
         return ($request !== null && $request !== '') ? "?{$request}" : '';
     }
 
-    public static function getSubpath(): string {
+    public static function getSubpath(): string
+    {
         return $_SESSION['ROUTER_BASE_PATH'] ?? '';
     }
 
-    private static function isJsonContentType(string $contentType): bool {
+    private static function isJsonContentType(string $contentType): bool
+    {
         return stripos(haystack: $contentType, needle: 'json') !== false;
     }
 
-    private static function errorJson(int $statusCode, string $message): never {
+    private static function errorJson(int $statusCode, string $message): never
+    {
         if (!headers_sent()) {
             http_response_code(response_code: $statusCode);
             header(header: "Content-Type: application/json; charset=utf-8");
@@ -325,7 +344,8 @@ class HttpUtil {
         exit;
     }
 
-    private static function applyFilters(array $data, ?array $filters): array {
+    private static function applyFilters(array $data, ?array $filters): array
+    {
         if ($filters === null) {
             return $data;
         }
@@ -336,7 +356,8 @@ class HttpUtil {
     /**
      * Extrai o token Bearer do cabeçalho de autenticação.
      */
-    public static function getBearerToken(): ?string {
+    public static function getBearerToken(): ?string
+    {
         $header = self::header('Authorization') ?? self::header('AUTHORIZATION') ?? '';
         if ($header && preg_match(pattern: '/Bearer\s(\S+)/i', subject: $header, matches: $matches)) {
             return $matches[1];

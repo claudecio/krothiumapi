@@ -3,7 +3,8 @@ namespace KrothiumAPI\Database\Contracts;
 
 use PDO;
 
-interface DriverInterface {
+interface DriverInterface
+{
     /**
      * Retorna a instância nativa do PDO.
      */

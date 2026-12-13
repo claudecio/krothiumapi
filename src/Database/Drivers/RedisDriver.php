@@ -5,16 +5,19 @@ use Predis\Client as PredisClient;
 use RuntimeException;
 use Throwable;
 
-class RedisDriver {
+class RedisDriver
+{
     protected ?PredisClient $connection = null;
     protected string $envName;
 
-    public function __construct(string $envName = 'DEFAULT') {
+    public function __construct(string $envName = 'DEFAULT')
+    {
         $this->envName = strtoupper(trim(string: $envName));
         $this->connect();
     }
 
-    protected function connect(): void {
+    protected function connect(): void
+    {
         $host = $this->envValue(key: 'REDIS_HOST', default: '127.0.0.1');
         $port = (int)$this->envValue(key: 'REDIS_PORT', default: 6379);
         $password = $this->envValue(key: 'REDIS_PASSWORD');
@@ -45,7 +48,8 @@ class RedisDriver {
         }
     }
 
-    public function envValue(string $key, mixed $default = null): mixed {
+    public function envValue(string $key, mixed $default = null): mixed
+    {
         $prefix = $this->envName;
         $scopedKey = "{$prefix}_{$key}";
 
@@ -74,7 +78,8 @@ class RedisDriver {
         return $default;
     }
 
-    public function getClient(): PredisClient {
+    public function getClient(): PredisClient
+    {
         if ($this->connection === null) {
             $this->connect();
         }
@@ -84,7 +89,8 @@ class RedisDriver {
     /**
      * Armazena um valor. Serializa automaticamente arrays e objetos como JSON.
      */
-    public function set(string $key, mixed $value, ?int $ttl = null): bool {
+    public function set(string $key, mixed $value, ?int $ttl = null): bool
+    {
         $payload = (is_array($value) || is_object($value))
             ? json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)
             : (string)$value;
@@ -101,14 +107,16 @@ class RedisDriver {
     /**
      * Recupera o valor de uma chave.
      */
-    public function get(string $key): mixed {
+    public function get(string $key): mixed
+    {
         return $this->getClient()->get($key);
     }
 
     /**
      * Recupera e decodifica automaticamente um payload JSON.
      */
-    public function getJson(string $key, mixed $default = null): mixed {
+    public function getJson(string $key, mixed $default = null): mixed
+    {
         $val = $this->get($key);
         if ($val === null || $val === false) {
             return $default;
@@ -121,7 +129,8 @@ class RedisDriver {
     /**
      * Padrão Cache-Aside: Retorna o item do cache ou executa a closure e salva o resultado.
      */
-    public function remember(string $key, int $ttl, callable $callback): mixed {
+    public function remember(string $key, int $ttl, callable $callback): mixed
+    {
         $val = $this->get($key);
         if ($val !== null && $val !== false) {
             $decoded = json_decode((string)$val, true);
@@ -136,7 +145,8 @@ class RedisDriver {
     /**
      * Remove uma ou mais chaves.
      */
-    public function del(string ...$keys): int {
+    public function del(string ...$keys): int
+    {
         if (empty($keys)) {
             return 0;
         }
@@ -146,35 +156,40 @@ class RedisDriver {
     /**
      * Verifica a existência de uma chave.
      */
-    public function exists(string $key): bool {
+    public function exists(string $key): bool
+    {
         return (bool)$this->getClient()->exists($key);
     }
 
     /**
      * Define o TTL de expiração para uma chave.
      */
-    public function expire(string $key, int $seconds): bool {
+    public function expire(string $key, int $seconds): bool
+    {
         return (bool)$this->getClient()->expire($key, $seconds);
     }
 
     /**
      * Incrementa o valor numérico de uma chave.
      */
-    public function increment(string $key, int $by = 1): int {
+    public function increment(string $key, int $by = 1): int
+    {
         return ($by === 1) ? (int)$this->getClient()->incr($key) : (int)$this->getClient()->incrby($key, $by);
     }
 
     /**
      * Decrementa o valor numérico de uma chave.
      */
-    public function decrement(string $key, int $by = 1): int {
+    public function decrement(string $key, int $by = 1): int
+    {
         return ($by === 1) ? (int)$this->getClient()->decr($key) : (int)$this->getClient()->decrby($key, $by);
     }
 
     /**
      * Verifica se o Redis está respondendo ao comando PING.
      */
-    public function ping(): bool {
+    public function ping(): bool
+    {
         try {
             return (string)$this->getClient()->ping() === 'PONG';
         } catch (Throwable) {
@@ -185,11 +200,13 @@ class RedisDriver {
     /**
      * Limpa o banco de dados Redis selecionado.
      */
-    public function flushdb(): bool {
+    public function flushdb(): bool
+    {
         return (bool)$this->getClient()->flushdb();
     }
 
-    public function disconnect(): void {
+    public function disconnect(): void
+    {
         if ($this->connection !== null) {
             try {
                 $this->connection->disconnect();
@@ -202,7 +219,8 @@ class RedisDriver {
     /**
      * Proxy para métodos nativos do Predis.
      */
-    public function __call(string $name, array $arguments): mixed {
+    public function __call(string $name, array $arguments): mixed
+    {
         try {
             return $this->getClient()->{$name}(...$arguments);
         } catch (Throwable $e) {

@@ -5,16 +5,19 @@ use PDO;
 use PDOException;
 use RuntimeException;
 
-class PostgreSQLDriver extends PDOAbstract {
+class PostgreSQLDriver extends PDOAbstract
+{
     protected ?string $schema = null;
 
-    public function __construct(string $envName = 'DEFAULT', ?string $schema = null) {
+    public function __construct(string $envName = 'DEFAULT', ?string $schema = null)
+    {
         $this->schema = $schema;
         $this->envName = strtoupper(trim($envName));
         parent::__construct(envName: $this->envName);
     }
 
-    protected function connect(string $envName): void {
+    protected function connect(string $envName): void
+    {
         $host = $this->envValue(key: 'DB_HOST', default: '127.0.0.1', envName: $envName);
         $port = $this->envInt(key: 'DB_PORT', default: 5432, envName: $envName);
         $dbname = $this->envValue(key: 'DB_NAME', envName: $envName);
@@ -104,7 +107,8 @@ class PostgreSQLDriver extends PDOAbstract {
     /**
      * Define dinamicamente o search_path/schema para a conexão atual.
      */
-    public function setSchema(string $schema): void {
+    public function setSchema(string $schema): void
+    {
         $searchPath = $this->formatSearchPath($schema);
         $this->getPDO()->exec("SET search_path TO {$searchPath}");
         $this->schema = $schema;
@@ -113,14 +117,16 @@ class PostgreSQLDriver extends PDOAbstract {
     /**
      * Retorna o schema ativo no driver.
      */
-    public function getSchema(): ?string {
+    public function getSchema(): ?string
+    {
         return $this->schema;
     }
 
     /**
      * Verifica se uma tabela existe no schema especificado (ou no search_path atual).
      */
-    public function tableExists(string $tableName, ?string $schema = null): bool {
+    public function tableExists(string $tableName, ?string $schema = null): bool
+    {
         $targetSchema = $schema ?? $this->schema ?? 'public';
         $sql = "SELECT 1 FROM information_schema.tables WHERE table_schema = :schema AND table_name = :table LIMIT 1";
         $result = $this->fetchOne($sql, [
@@ -133,7 +139,8 @@ class PostgreSQLDriver extends PDOAbstract {
     /**
      * Formata e escapa os nomes dos schemas para o search_path com segurança.
      */
-    protected function formatSearchPath(string $schema): string {
+    protected function formatSearchPath(string $schema): string
+    {
         $schemas = array_filter(array_map('trim', explode(',', $schema)));
         if (!in_array('public', $schemas, true)) {
             $schemas[] = 'public';

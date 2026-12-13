@@ -9,7 +9,8 @@ use KrothiumAPI\Database\Drivers\MySQLDriver;
 use KrothiumAPI\Database\Drivers\PostgreSQLDriver;
 use KrothiumAPI\Database\Drivers\SQLiteDriver;
 
-class DBManager {
+class DBManager
+{
     /**
      * @var array<string, DriverInterface>
      */
@@ -24,7 +25,8 @@ class DBManager {
     /**
      * Carrega as variáveis de ambiente a partir do arquivo .env
      */
-    public static function loadEnv(): void {
+    public static function loadEnv(): void
+    {
         if (!defined('ROOT_SYSTEM_PATH')) {
             define('ROOT_SYSTEM_PATH', dirname(__DIR__, 2));
         }
@@ -45,7 +47,8 @@ class DBManager {
      * @param string $name Nome do driver (ex: 'oracle', 'sqlsrv', etc.)
      * @param class-string<DriverInterface> $driverClass Classe que implementa DriverInterface
      */
-    public static function registerDriver(string $name, string $driverClass): void {
+    public static function registerDriver(string $name, string $driverClass): void
+    {
         if (!is_subclass_of($driverClass, DriverInterface::class)) {
             throw new RuntimeException("Class '{$driverClass}' must implement DriverInterface.");
         }
@@ -55,7 +58,8 @@ class DBManager {
     /**
      * Retorna a conexão com base no nome e schema opcional.
      */
-    public static function getConnection(string $connectionName = 'DEFAULT', ?string $schema = null): DriverInterface {
+    public static function getConnection(string $connectionName = 'DEFAULT', ?string $schema = null): DriverInterface
+    {
         self::loadEnv();
         $connectionName = strtoupper(trim($connectionName));
         $key = self::buildKey($connectionName, $schema);
@@ -92,7 +96,8 @@ class DBManager {
     /**
      * Injeta ou sobrescreve uma conexão específica (útil para testes unitários ou mocks).
      */
-    public static function setConnection(string $connectionName, DriverInterface $connection, ?string $schema = null): void {
+    public static function setConnection(string $connectionName, DriverInterface $connection, ?string $schema = null): void
+    {
         $connectionName = strtoupper(trim($connectionName));
         $key = self::buildKey($connectionName, $schema);
         self::$connections[$key] = $connection;
@@ -101,7 +106,8 @@ class DBManager {
     /**
      * Verifica se já existe uma conexão instanciada no pool.
      */
-    public static function hasConnection(string $connectionName = 'DEFAULT', ?string $schema = null): bool {
+    public static function hasConnection(string $connectionName = 'DEFAULT', ?string $schema = null): bool
+    {
         $connectionName = strtoupper(trim($connectionName));
         $key = self::buildKey($connectionName, $schema);
         return isset(self::$connections[$key]) && self::$connections[$key] !== null;
@@ -110,7 +116,8 @@ class DBManager {
     /**
      * Reconecta uma conexão existente.
      */
-    public static function reconnect(string $connectionName = 'DEFAULT', ?string $schema = null): DriverInterface {
+    public static function reconnect(string $connectionName = 'DEFAULT', ?string $schema = null): DriverInterface
+    {
         $conn = self::getConnection(connectionName: $connectionName, schema: $schema);
         $conn->reconnect();
         return $conn;
@@ -119,7 +126,8 @@ class DBManager {
     /**
      * Encerra e remove uma conexão específica do pool.
      */
-    public static function disconnect(string $connectionName = 'DEFAULT', ?string $schema = null): void {
+    public static function disconnect(string $connectionName = 'DEFAULT', ?string $schema = null): void
+    {
         $connectionName = strtoupper(trim($connectionName));
         $key = self::buildKey($connectionName, $schema);
 
@@ -132,7 +140,8 @@ class DBManager {
     /**
      * Encerra todas as conexões ativas.
      */
-    public static function disconnectAll(): void {
+    public static function disconnectAll(): void
+    {
         foreach (self::$connections as $key => $conn) {
             $conn->disconnect();
         }
@@ -142,14 +151,16 @@ class DBManager {
     /**
      * Retorna a instância nativa do PDO para a conexão.
      */
-    public static function pdo(string $connectionName = 'DEFAULT', ?string $schema = null): PDO {
+    public static function pdo(string $connectionName = 'DEFAULT', ?string $schema = null): PDO
+    {
         return self::getConnection(connectionName: $connectionName, schema: $schema)->getPDO();
     }
 
     /**
      * Executa uma consulta SQL com parâmetros preparados.
      */
-    public static function execute(string $sql, array $params = [], string $connectionName = 'DEFAULT', ?string $schema = null): bool {
+    public static function execute(string $sql, array $params = [], string $connectionName = 'DEFAULT', ?string $schema = null): bool
+    {
         return self::getConnection(connectionName: $connectionName, schema: $schema)->execute($sql, $params);
     }
 
@@ -162,7 +173,8 @@ class DBManager {
         string $connectionName = 'DEFAULT',
         ?string $schema = null,
         int $fetchMode = PDO::FETCH_ASSOC
-    ): array {
+    ): array
+    {
         return self::getConnection(connectionName: $connectionName, schema: $schema)->fetchAll($sql, $params, $fetchMode);
     }
 
@@ -175,7 +187,8 @@ class DBManager {
         string $connectionName = 'DEFAULT',
         ?string $schema = null,
         int $fetchMode = PDO::FETCH_ASSOC
-    ): ?array {
+    ): ?array
+    {
         return self::getConnection(connectionName: $connectionName, schema: $schema)->fetchOne($sql, $params, $fetchMode);
     }
 
@@ -188,7 +201,8 @@ class DBManager {
         int $columnIndex = 0,
         string $connectionName = 'DEFAULT',
         ?string $schema = null
-    ): mixed {
+    ): mixed
+    {
         return self::getConnection(connectionName: $connectionName, schema: $schema)->fetchColumn($sql, $params, $columnIndex);
     }
 
@@ -200,7 +214,8 @@ class DBManager {
         array $params = [],
         string $connectionName = 'DEFAULT',
         ?string $schema = null
-    ): int {
+    ): int
+    {
         return self::getConnection(connectionName: $connectionName, schema: $schema)->rowCount($sql, $params);
     }
 
@@ -212,7 +227,8 @@ class DBManager {
         array $data,
         string $connectionName = 'DEFAULT',
         ?string $schema = null
-    ): string|int|bool {
+    ): string|int|bool
+    {
         return self::getConnection(connectionName: $connectionName, schema: $schema)->insert($table, $data);
     }
 
@@ -226,7 +242,8 @@ class DBManager {
         array $whereParams = [],
         string $connectionName = 'DEFAULT',
         ?string $schema = null
-    ): int {
+    ): int
+    {
         return self::getConnection(connectionName: $connectionName, schema: $schema)->update($table, $data, $where, $whereParams);
     }
 
@@ -239,42 +256,48 @@ class DBManager {
         array $params = [],
         string $connectionName = 'DEFAULT',
         ?string $schema = null
-    ): int {
+    ): int
+    {
         return self::getConnection(connectionName: $connectionName, schema: $schema)->delete($table, $where, $params);
     }
 
     /**
      * Inicia uma transação.
      */
-    public static function beginTransaction(string $connectionName = 'DEFAULT', ?string $schema = null): void {
+    public static function beginTransaction(string $connectionName = 'DEFAULT', ?string $schema = null): void
+    {
         self::getConnection(connectionName: $connectionName, schema: $schema)->beginTransaction();
     }
 
     /**
      * Confirma a transação.
      */
-    public static function commit(string $connectionName = 'DEFAULT', ?string $schema = null): void {
+    public static function commit(string $connectionName = 'DEFAULT', ?string $schema = null): void
+    {
         self::getConnection(connectionName: $connectionName, schema: $schema)->commit();
     }
 
     /**
      * Reverte a transação.
      */
-    public static function rollback(string $connectionName = 'DEFAULT', ?string $schema = null): void {
+    public static function rollback(string $connectionName = 'DEFAULT', ?string $schema = null): void
+    {
         self::getConnection(connectionName: $connectionName, schema: $schema)->rollback();
     }
 
     /**
      * Verifica se está em transação.
      */
-    public static function inTransaction(string $connectionName = 'DEFAULT', ?string $schema = null): bool {
+    public static function inTransaction(string $connectionName = 'DEFAULT', ?string $schema = null): bool
+    {
         return self::getConnection(connectionName: $connectionName, schema: $schema)->inTransaction();
     }
 
     /**
      * Executa um callback dentro de uma transação protegida por commit/rollback automático.
      */
-    public static function transaction(callable $callback, string $connectionName = 'DEFAULT', ?string $schema = null): mixed {
+    public static function transaction(callable $callback, string $connectionName = 'DEFAULT', ?string $schema = null): mixed
+    {
         return self::getConnection(connectionName: $connectionName, schema: $schema)->transaction($callback);
     }
 
@@ -285,14 +308,16 @@ class DBManager {
         string $connectionName = 'DEFAULT',
         ?string $schema = null,
         ?string $sequence = null
-    ): string|false {
+    ): string|false
+    {
         return self::getConnection(connectionName: $connectionName, schema: $schema)->lastInsertId($sequence);
     }
 
     /**
      * Constrói a chave identificadora da conexão no cache estático.
      */
-    private static function buildKey(string $connectionName, ?string $schema = null): string {
+    private static function buildKey(string $connectionName, ?string $schema = null): string
+    {
         return $connectionName . ($schema !== null && $schema !== '' ? "_{$schema}" : '');
     }
 }

@@ -5,12 +5,12 @@ use DateTime;
 use Exception;
 use KrothiumAPI\Helpers\ConstHelper;
 
-class LoggerService {
+class LoggerService
+{
     public const DRIVER_FILE = 'FILE';
     public const DRIVER_CONSOLE = 'CONSOLE';
     public const DRIVER_STDOUT = 'STDOUT';
     public const DRIVER_JSON = 'JSON';
-
     private static string $logDir = '';
     private static bool $initialized = false;
     private static string $driver = self::DRIVER_FILE;
@@ -19,7 +19,8 @@ class LoggerService {
     /**
      * Inicializa o LoggerService.
      */
-    public static function init(string $driver = self::DRIVER_FILE, ?string $logDir = null): void {
+    public static function init(string $driver = self::DRIVER_FILE, ?string $logDir = null): void
+    {
         self::$driver = strtoupper(string: $driver);
 
         $storagePath = defined('STORAGE_FOLDER_PATH') ? constant('STORAGE_FOLDER_PATH') : ConstHelper::get('STORAGE_FOLDER_PATH');
@@ -40,7 +41,8 @@ class LoggerService {
     /**
      * Define temporariamente o canal ativo para o log.
      */
-    public static function channel(string $channel): self {
+    public static function channel(string $channel): self
+    {
         self::$activeChannel = preg_replace('/[^a-zA-Z0-9_\-]/', '', $channel);
         return new self();
     }
@@ -48,7 +50,8 @@ class LoggerService {
     /**
      * Gravação genérica de log.
      */
-    public static function log(string $message, string $level = 'INFO', array $context = [], ?string $channel = null): void {
+    public static function log(string $message, string $level = 'INFO', array $context = [], ?string $channel = null): void
+    {
         if (!self::$initialized) {
             self::init();
         }
@@ -73,19 +76,23 @@ class LoggerService {
         self::$activeChannel = 'app';
     }
 
-    public static function info(string $message, array $context = [], ?string $channel = null): void {
+    public static function info(string $message, array $context = [], ?string $channel = null): void
+    {
         self::log(message: $message, level: 'INFO', context: $context, channel: $channel);
     }
 
-    public static function warning(string $message, array $context = [], ?string $channel = null): void {
+    public static function warning(string $message, array $context = [], ?string $channel = null): void
+    {
         self::log(message: $message, level: 'WARNING', context: $context, channel: $channel);
     }
 
-    public static function error(string $message, array $context = [], ?string $channel = null): void {
+    public static function error(string $message, array $context = [], ?string $channel = null): void
+    {
         self::log(message: $message, level: 'ERROR', context: $context, channel: $channel);
     }
 
-    public static function debug(mixed $data, array $context = [], ?string $channel = null): void {
+    public static function debug(mixed $data, array $context = [], ?string $channel = null): void
+    {
         if (is_string($data)) {
             self::log(message: $data, level: 'DEBUG', context: $context, channel: $channel);
             return;
@@ -94,7 +101,8 @@ class LoggerService {
         self::debugDetailed(data: $data, channel: $channel);
     }
 
-    public static function debugDetailed(mixed $data, ?string $channel = null): void {
+    public static function debugDetailed(mixed $data, ?string $channel = null): void
+    {
         if (!self::$initialized) {
             self::init();
         }
@@ -126,7 +134,8 @@ class LoggerService {
         self::appendToFile(content: $log, channel: $channel ?? self::$activeChannel);
     }
 
-    public static function raw(mixed $data, string $level = 'DEBUG', ?string $channel = null): void {
+    public static function raw(mixed $data, string $level = 'DEBUG', ?string $channel = null): void
+    {
         self::log(message: self::stringify($data), level: $level, channel: $channel);
     }
 
@@ -134,14 +143,16 @@ class LoggerService {
         return self::$initialized;
     }
 
-    public static function getLogDir(): string {
+    public static function getLogDir(): string
+    {
         if (!self::$initialized) {
             self::init();
         }
         return self::$logDir;
     }
 
-    private static function ensureLogDirectory(): void {
+    private static function ensureLogDirectory(): void
+    {
         if (!is_dir(filename: self::$logDir)) {
             if (!@mkdir(directory: self::$logDir, permissions: 0775, recursive: true) && !is_dir(filename: self::$logDir)) {
                 throw new Exception(message: "Failed to create log directory: " . self::$logDir);
@@ -149,15 +160,18 @@ class LoggerService {
         }
     }
 
-    private static function lineHeader(): string {
+    private static function lineHeader(): string
+    {
         return str_pad(' [' . (new DateTime())->format(format: 'Y-m-d H:i:s') . '] ', 101, '=', STR_PAD_BOTH);
     }
 
-    private static function lineSeparator(string $char = '=', int $length = 101): string {
+    private static function lineSeparator(string $char = '=', int $length = 101): string
+    {
         return str_repeat($char, $length);
     }
 
-    private static function stringify(mixed $data): string {
+    private static function stringify(mixed $data): string
+    {
         if (is_string($data)) {
             return $data;
         }
@@ -167,14 +181,16 @@ class LoggerService {
         return print_r($data, true);
     }
 
-    private static function appendToFile(string $content, string $channel = 'app'): void {
+    private static function appendToFile(string $content, string $channel = 'app'): void
+    {
         self::ensureLogDirectory();
         $date = (new DateTime())->format(format: 'Y-m-d');
         $filename = self::$logDir . "/{$channel}-{$date}.log";
         @file_put_contents(filename: $filename, data: $content, flags: FILE_APPEND);
     }
 
-    private static function logToFile(string $message, string $level, array $context = [], string $channel = 'app'): void {
+    private static function logToFile(string $message, string $level, array $context = [], string $channel = 'app'): void
+    {
         $header = self::lineHeader();
         $log = implode(PHP_EOL, [
             $header,
@@ -190,7 +206,8 @@ class LoggerService {
         self::appendToFile(content: $log, channel: $channel);
     }
 
-    private static function logToJsonFile(string $message, string $level, array $context = [], string $channel = 'app'): void {
+    private static function logToJsonFile(string $message, string $level, array $context = [], string $channel = 'app'): void
+    {
         $record = [
             'timestamp' => (new DateTime())->format('Y-m-d\TH:i:s.uP'),
             'level'     => $level,
@@ -201,7 +218,8 @@ class LoggerService {
         self::appendToFile(content: json_encode($record, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . PHP_EOL, channel: $channel);
     }
 
-    private static function logToStdout(string $message, string $level, array $context = [], string $channel = 'app'): void {
+    private static function logToStdout(string $message, string $level, array $context = [], string $channel = 'app'): void
+    {
         $timestamp = (new DateTime())->format('Y-m-d H:i:s');
         $contextStr = !empty($context) ? ' ' . json_encode($context, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : '';
         $line = "[{$timestamp}] [{$channel}] [{$level}] {$message}{$contextStr}" . PHP_EOL;

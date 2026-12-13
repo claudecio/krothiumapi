@@ -6,7 +6,8 @@ use KrothiumAPI\Http\Router;
 use KrothiumAPI\Helpers\ConstHelper;
 use KrothiumAPI\Services\LoggerService;
 
-class KrothiumAPI {
+class KrothiumAPI
+{
     private static array $defaultConfig = [
         'app' => [
             'mode' => 'DEV',
@@ -45,7 +46,8 @@ class KrothiumAPI {
      * @param array $config Um array de configurações iniciais a serem aplicadas na aplicação. Padrão: `[]`.
      * @return void
      */
-    public static function init(array $config = []): void {
+    public static function init(array $config = []): void
+    {
         self::$config = self::normalizeConfig($config);
         self::setupConstants();
         self::setupErrors();
@@ -59,7 +61,8 @@ class KrothiumAPI {
      * Recupera um item de configuração ou toda a árvore de configuração.
      * Suporta notação de ponto (ex: `KrothiumAPI::config('app.mode')`).
      */
-    public static function config(?string $key = null, mixed $default = null): mixed {
+    public static function config(?string $key = null, mixed $default = null): mixed
+    {
         if ($key === null) {
             return self::$config;
         }
@@ -77,14 +80,16 @@ class KrothiumAPI {
         return $current;
     }
 
-    private static function normalizeConfig(array $config): array {
+    private static function normalizeConfig(array $config): array
+    {
         return array_replace_recursive(self::$defaultConfig, $config);
     }
 
     /**
      * Configura ambiente de exibição e relatório de erros.
      */
-    private static function setupErrors(): void {
+    private static function setupErrors(): void
+    {
         $errors = self::$config['errors'];
         $isDev = ConstHelper::get(constant_name: 'APP_SYS_MODE') === 'DEV';
 
@@ -108,7 +113,8 @@ class KrothiumAPI {
     /**
      * Configura constantes essenciais
      */
-    private static function setupConstants(): void {
+    private static function setupConstants(): void
+    {
         $constants = array_merge(
             [
                 'APP_SYS_MODE' => self::$config['app']['mode'],
@@ -138,7 +144,8 @@ class KrothiumAPI {
     /**
      * Configura fuso horário padrão
      */
-    private static function setupTimezone(): void {
+    private static function setupTimezone(): void
+    {
         $timezone = self::$config['system']['default_timezone'];
         if (!empty($timezone)) {
             date_default_timezone_set(timezoneId: $timezone);
@@ -148,7 +155,8 @@ class KrothiumAPI {
     /**
      * Configura sessão PHP
      */
-    private static function setupSession(): void {
+    private static function setupSession(): void
+    {
         $startSession = self::$config['system']['enable_session'];
         if (($startSession === true) && session_status() === PHP_SESSION_NONE) {
             session_start();
@@ -158,7 +166,8 @@ class KrothiumAPI {
     /**
      * Configura logger da aplicação
      */
-    private static function setupLogger(): void {
+    private static function setupLogger(): void
+    {
         $logConfig = self::$config['logger'];
         if (!empty($logConfig['driver'])) {
             LoggerService::init(
@@ -171,7 +180,8 @@ class KrothiumAPI {
     /**
      * Configura manipuladores de erro e exceção com respostas padronizadas em JSON
      */
-    private static function setupErrorHandlers(): void {
+    private static function setupErrorHandlers(): void
+    {
         // Captura warnings / notices
         set_error_handler(callback: function ($errno, $errstr, $errfile, $errline) {
             // Respeita operador de supressão de erro (@)
@@ -226,7 +236,8 @@ class KrothiumAPI {
     /**
      * Retorna resposta JSON de erro e encerra execução com segurança de ambiente
      */
-    private static function jsonErrorResponse(string $message, int $code = 500, array $extra = []): void {
+    private static function jsonErrorResponse(string $message, int $code = 500, array $extra = []): void
+    {
         $isDev = ConstHelper::get(constant_name: 'APP_SYS_MODE') === 'DEV';
         $httpCode = ($code >= 400 && $code <= 599) ? $code : 500;
 
@@ -264,7 +275,8 @@ class KrothiumAPI {
     /**
      * Dispara o roteador caso não esteja rodando em linha de comando (CLI)
      */
-    public static function routerDispatch(): void {
+    public static function routerDispatch(): void
+    {
         if (php_sapi_name() !== 'cli') {
             Router::init();
             Router::dispatch();

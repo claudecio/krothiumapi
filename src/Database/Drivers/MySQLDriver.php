@@ -5,8 +5,10 @@ use PDO;
 use PDOException;
 use RuntimeException;
 
-class MySQLDriver extends PDOAbstract {
-    protected function connect(string $envName): void {
+class MySQLDriver extends PDOAbstract
+{
+    protected function connect(string $envName): void
+    {
         $host = $this->envValue(key: 'DB_HOST', default: '127.0.0.1', envName: $envName);
         $port = $this->envInt(key: 'DB_PORT', default: 3306, envName: $envName);
         $dbname = $this->envValue(key: 'DB_NAME', envName: $envName);
@@ -29,7 +31,6 @@ class MySQLDriver extends PDOAbstract {
             PDO::ATTR_STRINGIFY_FETCHES => false,
             PDO::ATTR_PERSISTENT => $persistent,
             PDO::ATTR_TIMEOUT => $connectTimeout,
-            PDO::MYSQL_ATTR_INIT_COMMAND => "SET NAMES '{$charset}'",
         ];
 
         try {
@@ -54,7 +55,8 @@ class MySQLDriver extends PDOAbstract {
         }
     }
 
-    public function escapeIdentifier(string $identifier): string {
+    public function escapeIdentifier(string $identifier): string
+    {
         $parts = explode('.', $identifier);
         $escaped = array_map(function ($part) {
             $clean = str_replace('`', '``', trim($part));
@@ -64,7 +66,8 @@ class MySQLDriver extends PDOAbstract {
         return implode('.', $escaped);
     }
 
-    public function tableExists(string $tableName, ?string $database = null): bool {
+    public function tableExists(string $tableName, ?string $database = null): bool
+    {
         $db = $database ?? $this->envValue(key: 'DB_NAME', envName: $this->envName);
         $sql = "SELECT 1 FROM information_schema.tables WHERE table_schema = :db AND table_name = :table LIMIT 1";
         $result = $this->fetchOne($sql, [

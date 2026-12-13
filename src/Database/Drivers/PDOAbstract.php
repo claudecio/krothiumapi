@@ -6,22 +6,26 @@ use PDOStatement;
 use Throwable;
 use KrothiumAPI\Database\Contracts\DriverInterface;
 
-abstract class PDOAbstract implements DriverInterface {
+abstract class PDOAbstract implements DriverInterface
+{
     protected ?PDO $connection = null;
     protected string $envName = 'DEFAULT';
 
-    public function __construct(string $envName = 'DEFAULT') {
+    public function __construct(string $envName = 'DEFAULT')
+    {
         $this->envName = strtoupper(trim($envName));
         $this->connect(envName: $this->envName);
     }
 
     abstract protected function connect(string $envName): void;
 
-    public function isPersistentConnection(string $envName, bool $default = false): bool {
+    public function isPersistentConnection(string $envName, bool $default = false): bool
+    {
         return $this->envBool(key: 'DB_PERSISTENT', default: $default, envName: $envName);
     }
 
-    public function envValue(string $key, mixed $default = null, ?string $envName = null): mixed {
+    public function envValue(string $key, mixed $default = null, ?string $envName = null): mixed
+    {
         $targetEnv = $envName ?? $this->envName;
         $scopedKey = $this->envKey(key: $key, envName: $targetEnv);
 
@@ -54,7 +58,8 @@ abstract class PDOAbstract implements DriverInterface {
         return $default;
     }
 
-    protected function envBool(string $key, bool $default = false, ?string $envName = null): bool {
+    protected function envBool(string $key, bool $default = false, ?string $envName = null): bool
+    {
         $value = $this->envValue(key: $key, default: null, envName: $envName);
         if ($value === null) {
             return $default;
@@ -64,7 +69,8 @@ abstract class PDOAbstract implements DriverInterface {
         return $filtered ?? $default;
     }
 
-    protected function envInt(string $key, int $default = 0, ?string $envName = null): int {
+    protected function envInt(string $key, int $default = 0, ?string $envName = null): int
+    {
         $value = $this->envValue(key: $key, default: null, envName: $envName);
         if ($value === null) {
             return $default;
@@ -73,7 +79,8 @@ abstract class PDOAbstract implements DriverInterface {
         return is_numeric($value) ? (int)$value : $default;
     }
 
-    private function envKey(string $key, ?string $envName = null): string {
+    private function envKey(string $key, ?string $envName = null): string
+    {
         $prefix = strtoupper(trim($envName ?? $this->envName));
         return $prefix === '' ? $key : "{$prefix}_{$key}";
     }
@@ -81,7 +88,8 @@ abstract class PDOAbstract implements DriverInterface {
     /**
      * Faz o bind tipado de parâmetros para PDOStatement.
      */
-    protected function bindValues(PDOStatement $stmt, array $params): void {
+    protected function bindValues(PDOStatement $stmt, array $params): void
+    {
         foreach ($params as $key => $value) {
             $paramKey = is_int($key) ? $key + 1 : (str_starts_with($key, ':') ? $key : ":{$key}");
             $paramType = match (true) {
@@ -98,7 +106,8 @@ abstract class PDOAbstract implements DriverInterface {
     /**
      * Prepara e executa a query com tipagem de parâmetros.
      */
-    protected function prepareAndExecute(string $sql, array $params = []): PDOStatement {
+    protected function prepareAndExecute(string $sql, array $params = []): PDOStatement
+    {
         $stmt = $this->getPDO()->prepare(query: $sql);
         if (!empty($params)) {
             $this->bindValues($stmt, $params);
@@ -109,34 +118,40 @@ abstract class PDOAbstract implements DriverInterface {
         return $stmt;
     }
 
-    public function execute(string $sql, array $params = []): bool {
+    public function execute(string $sql, array $params = []): bool
+    {
         $stmt = $this->prepareAndExecute($sql, $params);
         return $stmt->rowCount() >= 0;
     }
 
-    public function fetchAll(string $sql, array $params = [], int $fetchMode = PDO::FETCH_ASSOC): array {
+    public function fetchAll(string $sql, array $params = [], int $fetchMode = PDO::FETCH_ASSOC): array
+    {
         $stmt = $this->prepareAndExecute($sql, $params);
         return $stmt->fetchAll(mode: $fetchMode);
     }
 
-    public function fetchOne(string $sql, array $params = [], int $fetchMode = PDO::FETCH_ASSOC): ?array {
+    public function fetchOne(string $sql, array $params = [], int $fetchMode = PDO::FETCH_ASSOC): ?array
+    {
         $stmt = $this->prepareAndExecute($sql, $params);
         $result = $stmt->fetch(mode: $fetchMode);
         return is_array($result) ? $result : null;
     }
 
-    public function fetchColumn(string $sql, array $params = [], int $columnIndex = 0): mixed {
+    public function fetchColumn(string $sql, array $params = [], int $columnIndex = 0): mixed
+    {
         $stmt = $this->prepareAndExecute($sql, $params);
         $result = $stmt->fetchColumn($columnIndex);
         return $result !== false ? $result : null;
     }
 
-    public function rowCount(string $sql, array $params = []): int {
+    public function rowCount(string $sql, array $params = []): int
+    {
         $stmt = $this->prepareAndExecute($sql, $params);
         return $stmt->rowCount();
     }
 
-    public function insert(string $table, array $data): string|int|bool {
+    public function insert(string $table, array $data): string|int|bool
+    {
         if (empty($data)) {
             return false;
         }
@@ -157,7 +172,8 @@ abstract class PDOAbstract implements DriverInterface {
         return ($lastId !== false && $lastId !== '0' && $lastId !== '') ? $lastId : true;
     }
 
-    public function update(string $table, array $data, string $where, array $whereParams = []): int {
+    public function update(string $table, array $data, string $where, array $whereParams = []): int
+    {
         if (empty($data)) {
             return 0;
         }
@@ -182,35 +198,41 @@ abstract class PDOAbstract implements DriverInterface {
         return $stmt->rowCount();
     }
 
-    public function delete(string $table, string $where, array $params = []): int {
+    public function delete(string $table, string $where, array $params = []): int
+    {
         $sql = sprintf('DELETE FROM %s WHERE %s', $this->escapeIdentifier($table), $where);
         $stmt = $this->prepareAndExecute($sql, $params);
         return $stmt->rowCount();
     }
 
-    public function beginTransaction(): void {
+    public function beginTransaction(): void
+    {
         if ($this->connection !== null && !$this->connection->inTransaction()) {
             $this->connection->beginTransaction();
         }
     }
 
-    public function commit(): void {
+    public function commit(): void
+    {
         if ($this->connection !== null && $this->connection->inTransaction()) {
             $this->connection->commit();
         }
     }
 
-    public function rollback(): void {
+    public function rollback(): void
+    {
         if ($this->connection !== null && $this->connection->inTransaction()) {
             $this->connection->rollBack();
         }
     }
 
-    public function inTransaction(): bool {
+    public function inTransaction(): bool
+    {
         return $this->connection !== null && $this->connection->inTransaction();
     }
 
-    public function transaction(callable $callback): mixed {
+    public function transaction(callable $callback): mixed
+    {
         $this->beginTransaction();
         try {
             $result = $callback($this);
@@ -222,18 +244,21 @@ abstract class PDOAbstract implements DriverInterface {
         }
     }
 
-    public function lastInsertId(?string $name = null): string|false {
+    public function lastInsertId(?string $name = null): string|false
+    {
         return $this->getPDO()->lastInsertId($name);
     }
 
-    public function getPDO(): PDO {
+    public function getPDO(): PDO
+    {
         if ($this->connection === null) {
             $this->connect(envName: $this->envName);
         }
         return $this->connection;
     }
 
-    public function ping(): bool {
+    public function ping(): bool
+    {
         if ($this->connection === null) {
             return false;
         }
@@ -245,19 +270,22 @@ abstract class PDOAbstract implements DriverInterface {
         }
     }
 
-    public function reconnect(): void {
+    public function reconnect(): void
+    {
         $this->disconnect();
         $this->connect(envName: $this->envName);
     }
 
-    public function disconnect(): void {
+    public function disconnect(): void
+    {
         $this->connection = null;
     }
 
     /**
      * Escapa identificadores (tabelas e colunas). Sobrescrito em subclasses quando necessário.
      */
-    public function escapeIdentifier(string $identifier): string {
+    public function escapeIdentifier(string $identifier): string
+    {
         $parts = explode('.', $identifier);
         $escaped = array_map(function ($part) {
             $clean = str_replace('"', '""', trim($part));
