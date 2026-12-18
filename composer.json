@@ -9,9 +9,9 @@
       }
     },
     "require": {
-        "php": ">=8.2",
+        "php": ">=8.4",
         "predis/predis": "^3.8",
-        "vlucas/phpdotenv": "v5.6.2"
+        "vlucas/phpdotenv": "v5.8.1"
     },
     "authors": [
         {

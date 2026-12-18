@@ -433,6 +433,14 @@ class Router
                             $jsonResponse['output'] = $result['output'];
                         }
 
+                        if (isset($result['extra']) && $result['extra'] !== null && $result['extra'] !== '') {
+                            $jsonResponse['extra'] = $result['extra'];
+                        }
+
+                        if (isset($result['data']) && $result['data'] !== null && $result['data'] !== '') {
+                            $jsonResponse['data'] = $result['data'];
+                        }
+
                         http_response_code(response_code: $code);
                         header(header: 'Content-Type: application/json; charset=utf-8');
                         echo json_encode(value: $jsonResponse, flags: JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
